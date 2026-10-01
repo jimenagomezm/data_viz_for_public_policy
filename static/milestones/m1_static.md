@@ -80,6 +80,8 @@ http://geoportal.conabio.gob.mx/metadatos/doc/html/anpmx.html
 Boundaries of Mexico's federal protected natural areas, in six legal categories (biosphere reserve, national park, flora and fauna protection area, natural resources protection area, natural monument, sanctuary). 
 
 **Exploration already done:** 2,802 ejidos (9.2%) overlap a federal protected area and 12.9% of all ejido surface in the country is under federal protection. Collective-use ejidos are 2.3 times more likely  to overlap one than parcelled ejidos. 
+
+
 ---
 
 ## Questions
