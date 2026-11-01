@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML Lab</title>
+    <style>
+      /* Part 2 CSS should all be within this tag. */
+        h1 {
+            background-color: #6f210b;
+            color: white;
+            font-size: 50px;
+            padding: 40px;
+            font-family: fantasy;
+        }
+
+        nav li {
+            margin: 10px;
+            padding: 10px;
+        }
+
+        nav li a {
+            color: #6f210b;
+            font-size: 20px;
+            text-decoration: none;
+        }
+
+        body {
+            background-color: burlywood;
+            font-family: Times, serif;
+        }
+
+        div.gallery-item img {
+            width: 250px;
+        }
+
+        div.gallery-item {
+            background-color: antiquewhite;
+            border: 8px solid #915050;
+            padding: 15px;
+            margin: 10px;
+            text-align: center;
+        }
+
+        section {
+            border: 3px solid black;
+            padding: 20px;
+            margin: 20px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 25% auto;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+
+    </style>
+</head>
+<body>
+
+<!-- Part 1 Content should all be within the body -->
+    <header> 
+        <h1>Jimena's Gallery</h1>
+    </header>
+
+<div class = "main-grid">
+    <nav>
+        <ul>
+            <li><a href="#quilts">Quilts and Tapestries</a></li>
+            <li><a href="#paintings">Paintings</a></li>
+            <li><a href="#original">Original Artwork</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <section>
+            <h2 id="quilts">Quilts and Tapestries</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="images/panel_porticoes.jpg" alt="A Panel from a Porticoes Series">
+                    <p><a href="https://www.artic.edu/artworks/105700/a-panel-from-a-porticoes-series">A Panel from a Porticoes Series</a></p>
+                    <p>By Jean-Baptiste Oudry, France, 1775-1800. Wool and silk.</p>
+                </div>
+
+                <div class="gallery-item">
+                    <img src="images/quilt_animals.jpg" alt="Crazy Quilt with Animals">
+                    <p><a href="https://www.artic.edu/artworks/181720/crazy-quilt-with-animals">Crazy Quilt with Animals</a></p>
+                    <p>By Florence Elizabeth Marvin, Brooklyn Heights, 1886. Silk, cotton, wool, twill, satin, velvet.</p>
+                </div>
+
+                <div class="gallery-item">
+                    <img src="images/meeting.jpg" alt="The Meeting of Jacob and Rebecca">
+                    <p><a href="https://www.artic.edu/artworks/79796/the-meeting-of-jacob-and-rebecca-and-isaac-blessing-jacob-from-the-story-of-jacob">The Meeting of Jacob and Rebecca, and Isaac Blessing Jacob</a></p>
+                    <p>By Workshop of Jan van Tieghem, Flanders, 1560-1568. Wool and Silk.</p>
+                </div>
+
+                <div class="gallery-item">
+                    <img src="images/square_quilt.jpg" alt="Square from a Crazy Quilt">
+                    <p><a href="https://www.artic.edu/artworks/11789/square-from-a-crazy-quilt">Square from a Crazy Quilt</a></p>
+                    <p> United States, 1879-1889. Silk, satin, twill.</p>
+                </div> 
+            </div>                    
+        </section>
+
+        <section>
+
+            <h2 id="paintings">Paintings</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="images/adventures_ulysses.jpg" alt="The Adventures of Ulysses">
+                    <p><a href="https://www.artic.edu/artworks/110760/the-adventures-of-ulysses">The Adventures of Ulysses</a></p>
+                    <p> By Apollonio di Giovanni, Italy, 1435-1445. Tempera on panel.</p>
+                </div>              
+
+                <div class="gallery-item">
+                    <img src="images/wedding_cana.jpg" alt="The Wedding at Cana">
+                    <p><a href="https://www.artic.edu/artworks/2166/the-wedding-at-cana">The Wedding at Cana</a></p>
+                    <p> By Giuseppe Maria Crespi, Italy, 1681-1691. Oil on canvas.</p>
+                </div>  
+                
+                <div class="gallery-item">
+                    <img src="images/cats_repast.jpg" alt="The Cat's Repast">
+                    <p><a href="https://www.artic.edu/artworks/33920/the-cat-s-repast">The Cat's Repast</a></p>
+                    <p> By Gilles-Antoine Demarteau, France, 1778-1779. Crayon on ivory laid paper.</p>
+                </div> 
+
+                <div class="gallery-item">
+                    <img src="images/italian_comedy.jpg" alt="An Italian Comedy in Verona">
+                    <p><a href="https://www.artic.edu/artworks/5502/an-italian-comedy-in-verona">An Italian Comedy in Verona</a></p>
+                    <p> By Marco Marcola, Italy, 1772. Oil on canvas.</p>
+                </div> 
+
+
+                <div class="gallery-item">
+                    <img src="images/two_sisters.jpg" alt="Two Sisters (On the Terrace)">
+                    <p><a href="https://www.artic.edu/artworks/14655/two-sisters-on-the-terrace">Two Sisters (On the Terrace)</a></p>
+                    <p> By Pierre-Auguste Renoir, France, 1881. Oil on canvas.</p>
+                </div> 
+            </div>
+        </section>
+
+        <section>
+            <h2 id="original">Original Artwork</h2>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <svg 
+                    viewBox="0 0 300 300" 
+                    xmlns="http://www.w3.org/2000/svg">
+                        <!-- your SVG will go here -->
+                        <ellipse cx="100" cy="110" rx="60" ry="50" />
+                        <ellipse cx="200" cy="110" rx="60" ry="50" />
+                        <ellipse cx="110" cy="180" rx="45" ry="40" />
+                        <ellipse cx="190" cy="180" rx="45" ry="40" />
+                        <ellipse cx="150" cy="155" rx="10" ry="75" />
+                        <line x1="150" y1="85" x2="125" y2="40" stroke="black" />
+                        <line x1="150" y1="85" x2="175" y2="40" stroke="black"
+                    </svg> 
+                    <p>Black Butterfly, Jimena Gomez, 2026</p>                  
+                </div>
+            </div>
+        </section>
+            
+    </main>
+    </div>
+</body>
+
+
+</html>
