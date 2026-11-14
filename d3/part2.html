@@ -34,8 +34,6 @@
 
       <!-- Step 1: add reference image -->
       <img src="land_tenure_pie.png" />
-        // https://d3js.org/d3-shape/arc
-        // https://d3js.org/d3-shape/pie
       <div id="part2"></div>
 
       <script>
@@ -54,11 +52,86 @@
           Tip: https://d3-graph-gallery.com/graph/custom_legend.html might be helpful for considering how to build a legend.
         */
        // added the csv but think embedding is easier because data is small 
+        // https://d3js.org/d3-shape/arc
+        // https://d3js.org/d3-shape/pie
        const land = [
         {type:'Social property', value:46},
         {type:'Private property', value:54}
        ];
+        let svg= d3.select("#part2")
+            .append('svg')
+            .attr('width',550)
+            .attr('height',400)
 
+        const pie = d3.pie()
+            .value(d=> d.value)
+            .sort(null)
+        const colors =['green','orange']
+        const arcs= pie(land)
+        const arc = d3.arc()
+            .innerRadius(0)
+            .outerRadius(140)
+
+        svg.selectAll('path')
+            .data(arcs)
+            .join('path')
+            .attr('d',arc)
+            .attr('transform','translate(200,210)')
+            .attr('fill',(d,i)=>colors[i]);
+
+        svg.selectAll('text')
+            .data(arcs)
+            .join('text')
+            .text(d => d.data.value + '%')
+            .attr('transform','translate(200,210)')
+            .attr('x', d=> arc.centroid(d)[0])
+            .attr('y', d=> arc.centroid(d)[1])
+
+        svg.append('circle')
+            .attr('cx',350)
+            .attr('cy',85)
+            .attr('r',5)
+            .attr('fill',colors[0])
+
+        svg.append('circle')
+            .attr('cx',350)
+            .attr('cy',105)
+            .attr('r',5)
+            .attr('fill',colors[1])
+
+        svg.append('text')
+            .attr('x',340)
+            .attr('y',70)
+            .attr('font-size','13px')
+            .attr('font-weight','bold')
+            .text('Property type')
+        
+        svg.append('text')
+            .attr('x',360)
+            .attr('y',88)
+            .attr('font-size','12px')
+            .text('Social property (agrarian núcleos)')
+
+        svg.append('text')
+            .attr('x',360)
+            .attr('y',108)
+            .attr('font-size','12px')
+            .text('Private property')
+        
+        svg.append('text')
+            .attr('x',140)
+            .attr('y',30)
+            .attr('font-size','15px')
+            .attr('font-weight','bold')
+            .text('Land Tenure in Mexico')
+        
+        
+        svg.append('text')
+            .attr('x',90)
+            .attr('y',45)
+            .attr('font-size','12px')
+            .text('Share of national land area. Sources: RAN, INEGI')
+        
       </script>
     </section>
   </body>
