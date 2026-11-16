@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejido Exploration Directory</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1><b>Ejido Exploration Directory</b></h1>
+    <p class="lede">
+      <i>Ejidos</i> and agrarian communities (together, agrarian nuclei) are Mexico's social-property
+      land: about 30,000 nuclei covering close to half of the national territory. Members hold use
+      rights to individual parcels and to land held in common. Nuclei differ in how they split
+      their land, so we group them into three types: <b>common</b> ejidos keep almost all their land
+      in collective use (less than 5% parcelled); <b>parcelled</b> ejidos have divided at least half
+      of their land into individual plots; and
+      <b>mixed</b> ejidos fall in between. This map lets you explore that land at any scale, from
+      the whole country to a single ejido.
+    </p>
+  </header>
+
+  <main>
+    <aside id="controls">
+      <h2>Geography</h2>
+      <label for="state">State</label>
+      <select id="state"><option value="">All of Mexico</option></select>
+      <label for="mun">Municipality</label>
+      <input id="mun-filter" type="search" placeholder="Type to filter (state or municipality)">
+      <select id="mun"><option value="">All municipalities</option></select>
+      <label for="ejido">Ejido</label>
+      <select id="ejido" disabled><option value="">Choose a state or municipality first</option></select>
+      <div class="buttons">
+        <button id="ok">Show selection</button>
+        <button id="reset">Reset</button>
+      </div>
+
+      <h2>Ejido type</h2>
+      <label class="check"><input type="checkbox" name="type" value="común" checked>
+        <span class="swatch comun"></span>Common (&lt;5% parcelled)</label>
+      <label class="check"><input type="checkbox" name="type" value="mixto" checked>
+        <span class="swatch mixto"></span>Mixed</label>
+      <label class="check"><input type="checkbox" name="type" value="parcelado" checked>
+        <span class="swatch parcelado"></span>Parcelled (&ge;50%)</label>
+
+      <h2>Color by land cover</h2>
+      <label class="check"><input type="radio" name="cover" value="" checked>Ejido type</label>
+      <label class="check"><input type="radio" name="cover" value="cob_bosque">Forest</label>
+      <label class="check"><input type="radio" name="cover" value="cob_matorral">Shrubland</label>
+      <label class="check"><input type="radio" name="cover" value="cob_pastizal">Grassland / savanna</label>
+      <label class="check"><input type="radio" name="cover" value="cob_cultivo">Cropland</label>
+      <label class="check"><input type="radio" name="cover" value="cob_urbano">Urban</label>
+      <label class="check"><input type="radio" name="cover" value="cob_agua">Water / wetland</label>
+      <div id="cover-legend" hidden><span>0%</span><span class="ramp"></span><span>100%</span></div>
+
+      <h2>Businesses (DENUE)</h2>
+      <label class="check"><input type="checkbox" id="show-business">Show businesses</label>
+      <label for="sector">Sector</label>
+      <select id="sector"><option value="">All sectors</option></select>
+    </aside>
+
+    <div id="map"></div>
+
+    <aside id="panel"></aside>
+  </main>
+
+  <footer>
+    <h2>Data sources</h2>
+    <ul>
+      <li>Ejido boundaries and agrarian registry (PHINA): Registro Agrario Nacional</li>
+      <li>Businesses: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), 05/2026</li>
+      <li>Land cover: NASA/USGS MCD12Q1 MODIS Land Cover, 2022.</li>
+      <li>State and municipal boundaries: INEGI, Marco Geoestadístico, December 2025.</li>
+    </ul>
+  </footer>
+
+</body>
+</html>
