@@ -20,6 +20,12 @@
       <b>mixed</b> ejidos fall in between. This map lets you explore that land at any scale, from
       the whole country to a single ejido.
     </p>
+    <p class="starts">
+      Starting points:
+      <a href="#" data-state="23">Quintana Roo</a> (mostly common land) ·
+      <a href="#" data-state="29">Tlaxcala</a> (mostly parcelled) ·
+      <a href="#" data-ejido="2314109622156079">Ejido Isla Mujeres</a> (Cancún's businesses)
+    </p>
   </header>
 
   <main>
@@ -59,6 +65,7 @@
       <label class="check"><input type="checkbox" id="show-business">Show businesses</label>
       <label for="sector">Sector</label>
       <select id="sector"><option value="">All sectors</option></select>
+      <p class="note">Draft: a 1% random sample of establishments.</p>
     </aside>
 
     <div id="map"></div>
@@ -75,6 +82,11 @@
       <li>State and municipal boundaries: INEGI, Marco Geoestadístico, December 2025.</li>
     </ul>
   </footer>
+
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="js/panel.js"></script>
+  <script src="js/map.js"></script>
 
 </body>
 </html>
