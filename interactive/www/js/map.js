@@ -161,6 +161,15 @@ function setMenus(ent, mun, ejido) {
   d3.select("#state").property("value", ent);
   fillMunicipios(ent, mun);
   fillEjidos(ent, mun, ejido);
+  markPending();
+}
+
+// "Show selection" turns green while the menus differ from what is applied (sel)
+function markPending() {
+  const pending = d3.select("#state").property("value") !== sel.ent ||
+                  d3.select("#mun").property("value") !== sel.mun ||
+                  d3.select("#ejido").property("value") !== sel.ejido;
+  d3.select("#ok").classed("pending", pending);
 }
 
 function initControls() {
@@ -170,11 +179,13 @@ function initControls() {
   d3.select("#state").on("change", function () { setMenus(this.value, "", ""); });
   d3.select("#mun-filter").on("input", () => {
     fillMunicipios(d3.select("#state").property("value"), d3.select("#mun").property("value"));
+    markPending();   // the chosen municipality may have been filtered out
   });
   d3.select("#mun").on("change", function () {
     const mun = this.value;
     setMenus(mun ? mun.slice(0, 2) : d3.select("#state").property("value"), mun, "");
   });
+  d3.select("#ejido").on("change", markPending);
   d3.select("#ok").on("click", () => {
     apply(d3.select("#state").property("value"), d3.select("#mun").property("value"),
           d3.select("#ejido").property("value"));
@@ -204,6 +215,7 @@ function apply(ent, mun, ejido) {
   else if (mun) target = municipios.features.find(f => f.properties.cvegeo === mun);
   else if (ent) target = estados.features.find(f => f.properties.cve_ent === ent);
   map.fitBounds(target ? bbox(target) : MEXICO, { padding: 40, maxZoom: 12 });
+  markPending();
   update();
 }
 

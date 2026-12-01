@@ -95,6 +95,8 @@ main {
 }
 #ok { background: var(--ink); color: #fff; }
 .buttons button:hover { background: var(--ink); color: #fff; }
+/* green while the menus have changes that are not applied yet (map.js, markPending) */
+#ok.pending, #ok.pending:hover { background: var(--comun); border-color: var(--comun); }
 
 /* Map */
 #map { border: 1px solid var(--rule); }
