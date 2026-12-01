@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ejido Exploration Directory</title>
+  <title>Ejido Explorer</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
+  <div class="screen">
   <header>
-    <h1><b>Ejido Explorer</b></h1>
+    <h1>Ejido Explorer</h1>
     <p class="lede">
-      <i>Ejidos</i> and agrarian communities (together, agrarian nuclei) are Mexico's social-property
+      Ejidos and agrarian communities (together, agrarian nuclei) are Mexico's social-property
       land: about 30,000 nuclei covering close to half of the national territory. Members hold use
       rights to individual parcels and to land held in common. Nuclei differ in how they split
       their land, so we group them into three types: <b>common</b> ejidos keep almost all their land
@@ -20,12 +21,12 @@
       <b>mixed</b> ejidos fall in between. This map lets you explore that land at any scale, from
       the whole country to a single ejido.
     </p>
-    <p class="starts">
-      <b>Starting points:</b>
-      <a href="#" data-state="23">Quintana Roo</a> (mostly common land) ·
-      <a href="#" data-state="29">Tlaxcala</a> (mostly parcelled) ·
-      <a href="#" data-ejido="2314109622156079">Ejido Isla Mujeres</a> (Cancún's businesses)
-    </p>
+    <div class="starts">
+      <h2>Start here</h2>
+      <a href="#" data-state="23"><b>Quintana Roo</b><span>mostly common land</span></a>
+      <a href="#" data-state="29"><b>Tlaxcala</b><span>mostly parcelled</span></a>
+      <a href="#" data-ejido="2314109622156079"><b>Ejido Isla Mujeres</b><span>Cancún's businesses</span></a>
+    </div>
   </header>
 
   <main>
@@ -52,13 +53,15 @@
         <span class="swatch parcelado"></span>Parcelled (&ge;50%)</label>
 
       <h2>Color by land cover</h2>
+      <div class="cover-grid">
       <label class="check"><input type="radio" name="cover" value="" checked>Ejido type</label>
       <label class="check"><input type="radio" name="cover" value="cob_bosque">Forest</label>
       <label class="check"><input type="radio" name="cover" value="cob_matorral">Shrubland</label>
-      <label class="check"><input type="radio" name="cover" value="cob_pastizal">Grassland / savanna</label>
+      <label class="check"><input type="radio" name="cover" value="cob_pastizal">Grassland/savanna</label>
       <label class="check"><input type="radio" name="cover" value="cob_cultivo">Cropland</label>
       <label class="check"><input type="radio" name="cover" value="cob_urbano">Urban</label>
-      <label class="check"><input type="radio" name="cover" value="cob_agua">Water / wetland</label>
+      <label class="check"><input type="radio" name="cover" value="cob_agua">Water/wetland</label>
+      </div>
       <div id="cover-legend" hidden><span>0%</span><span class="ramp"></span><span>100%</span></div>
 
       <h2>Businesses (DENUE)</h2>
@@ -72,17 +75,18 @@
 
     <aside id="panel"></aside>
   </main>
+  </div>
 
   <footer>
     <h2>Data sources</h2>
     <ul>
-      <li>Ejido boundaries and agrarian registry (PHINA): Registro Agrario Nacional</li>
+      <li>Ejido boundaries and agrarian registry (PHINA): Registro Agrario Nacional,
         <a href="https://datos.ran.gob.mx/conjuntoDatosPublico.php">datos.ran.gob.mx</a>.</li>
-      <li>Businesses: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), 05/2026</li>
+      <li>Businesses: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), 05/2026,
         <a href="https://www.inegi.org.mx/app/mapa/denue/">inegi.org.mx/app/mapa/denue</a>.</li>
-      <li>Land cover: NASA/USGS MCD12Q1 MODIS Land Cover, 2022.</li>
+      <li>Land cover: NASA/USGS MCD12Q1 MODIS Land Cover, 2022,
         <a href="https://lpdaac.usgs.gov/products/mcd12q1v061/">doi:10.5067/MODIS/MCD12Q1.061</a>.</li>
-      <li>State and municipal boundaries: INEGI, Marco Geoestadístico, December 2025.</li>
+      <li>State and municipal boundaries: INEGI, Marco Geoestadístico, December 2025,
         <a href="https://www.inegi.org.mx/temas/mg/">inegi.org.mx/temas/mg</a>.</li>
     </ul>
   </footer>
@@ -91,6 +95,5 @@
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="js/panel.js"></script>
   <script src="js/map.js"></script>
-
 </body>
 </html>

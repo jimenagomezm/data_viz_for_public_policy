@@ -23,40 +23,60 @@ body {
   font: 14px/1.5 var(--sans);
 }
 
-header { padding: 24px 0 8px; border-bottom: 1px solid var(--rule); }
-h1 { font: normal 30px/1.2 var(--serif); margin: 0 0 8px; }
+header { padding: 14px 0 8px; border-bottom: 1px solid var(--rule); }
+h1 { font: bold 28px/1.2 var(--serif); margin: 0 0 6px; text-align: center; }
 h2 {
   font: 600 11px var(--sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 20px 0 6px;
+  margin: 10px 0 4px;
 }
-.lede { font: 16px/1.55 var(--serif); max-width: 820px; margin: 0 0 8px; }
-.starts { color: var(--muted); margin: 0 0 8px; }
+.lede { font: 15px/1.5 var(--serif); max-width: 1150px; margin: 0 auto 6px; text-align: center; }
+/* Starting points: three buttons under the introduction */
+.starts { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin: 8px 0 4px; }
+.starts h2 { margin: 0 6px 0 0; color: var(--highlight); }
+.starts a {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 12px;
+  border: 1px solid var(--comun);
+  border-left-width: 4px;
+  background: #fff;
+  text-decoration: none;
+}
+.starts a b { font: 14px var(--serif); }
+.starts a span { color: var(--muted); font-size: 11px; }
+.starts a:hover { background: var(--comun); }
+.starts a:hover b, .starts a:hover span { color: #fff; }
 a { color: var(--ink); }
+
+/* Header + the three columns fill exactly one screen; the sources footer sits below */
+.screen { display: flex; flex-direction: column; height: 100vh; min-height: 640px; }
 
 main {
   display: grid;
-  grid-template-columns: 240px 1fr 380px;
+  grid-template-columns: 280px 1fr 360px;
   gap: 20px;
-  padding: 20px 0;
-  height: 760px;
+  padding: 14px 0;
+  flex: 1;          /* takes whatever height the header leaves */
+  min-height: 0;
 }
 
 /* Controls */
-#controls { overflow-y: auto; padding-right: 4px; }
+#controls { overflow-y: auto; padding-right: 4px; font-size: 13px; }
 #controls h2:first-child { margin-top: 0; }
-#controls label { display: block; margin: 6px 0 2px; }
+#controls label { display: block; margin: 4px 0 2px; }
 #controls select, #controls input[type=search] {
   width: 100%;
-  padding: 4px 6px;
+  padding: 3px 6px;
   font: inherit;
   border: 1px solid var(--rule);
   background: #fff;
 }
 #mun-filter { margin-bottom: 4px; }
-#controls label.check { display: flex; align-items: center; gap: 6px; margin: 3px 0; cursor: pointer; }
+#controls label.check { display: flex; align-items: center; gap: 6px; margin: 2px 0; cursor: pointer; }
+.cover-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
 .swatch { width: 12px; height: 12px; display: inline-block; }
 .swatch.comun { background: var(--comun); }
 .swatch.mixto { background: var(--mixto); }
@@ -64,10 +84,10 @@ main {
 #cover-legend { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 12px; }
 #cover-legend .ramp { flex: 1; height: 10px; background: linear-gradient(to right, #f2f0f7, #3f007d); }
 .note { color: var(--muted); font-size: 12px; margin: 4px 0; }
-.buttons { display: flex; gap: 8px; margin-top: 10px; }
+.buttons { display: flex; gap: 8px; margin-top: 8px; }
 .buttons button {
   flex: 1;
-  padding: 6px;
+  padding: 4px;
   font: inherit;
   background: #fff;
   border: 1px solid var(--ink);
@@ -101,7 +121,8 @@ footer { border-top: 1px solid var(--rule); padding: 8px 0 32px; color: var(--mu
 footer ul { margin: 0; padding-left: 18px; }
 
 @media (max-width: 1000px) {
-  main { grid-template-columns: 1fr; height: auto; }
+  .screen { height: auto; }
+  main { grid-template-columns: 1fr; }
   #map { height: 520px; }
   #panel { border-left: none; padding-left: 0; }
 }

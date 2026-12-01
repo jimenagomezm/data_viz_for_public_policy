@@ -1,6 +1,6 @@
-// map, controls and link between them and the side panel
-// geography (state, municipality, ejido) is applied with "Show selection" button
-// ejido type, land cover and businesses update the map immediately as user clicks 
+// map, controls and the link between them and the side panel
+// geography (state -> municipality -> ejido) is applied with "Show selection"
+// ejido type, land cover and businesses update the map immediately
 
 const MEXICO = [[-117.5, 14.3], [-86.5, 32.8]];
 const ALL_TYPES = ["común", "mixto", "parcelado"];
@@ -26,7 +26,7 @@ function parseRow(d) {
     nombre_municipio: d.nombre_municipio,
     estado: d.estado,
     sup_total_ha: num("sup_total_ha"),
-    share_parcelada: Math.min(Math.max(num("share_parcelada"), 0), 1),  // registry has values > 1
+    share_parcelada: Math.min(Math.max(num("share_parcelada"), 0), 1),  //registry has values > 1
     num_ejidatarios: num("num_ejidatarios"),
     n_inside: num("n_inside"),
     density: num("area_ejido_km2") > 0 ? num("n_inside") / num("area_ejido_km2") : 0,
@@ -37,14 +37,14 @@ function parseRow(d) {
   return r;
 }
 
-// bounding box of a geojson feature
+// Bounding box of a geojson feature
 function bbox(feature) {
   const pts = feature.geometry.coordinates.flat(Infinity);
   const lon = pts.filter((v, i) => i % 2 === 0), lat = pts.filter((v, i) => i % 2 === 1);
   return [[d3.min(lon), d3.min(lat)], [d3.max(lon), d3.max(lat)]];
 }
 
-// menus and panel need only the data, the map layers wait for the base map
+// menus and panel need only the data, the map layers also wait for the base map.
 const dataLoaded = Promise.all([
   d3.csv("data/ejidos.csv", parseRow),
   d3.json("data/ejidos.geojson"),
@@ -56,7 +56,7 @@ const dataLoaded = Promise.all([
   municipios = mg;
   estados = sg;
 
-  // copy attributes the map needs into ea polygon
+  // copy attributes the map needs into each polygon.
   eg.features.forEach(f => {
     const d = byId.get(f.properties.cve_unica);
     f.properties = { id: d.cve_unica, type: d.type, ent: d.ent };
@@ -96,13 +96,17 @@ function addLayers() {
   map.on("mousemove", "ejidos-fill", e => {
     const d = byId.get(e.features[0].properties.id);
     map.getCanvas().style.cursor = "pointer";
-    popup.setLngLat(e.lngLat).setText(`${d.nombre_ejido} (${d.nombre_municipio})`).addTo(map);
+    popup.setLngLat(e.lngLat).setHTML(
+      `<b>Ejido:</b> ${d.nombre_ejido}<br>` +
+      `<b>Municipality:</b> ${d.nombre_municipio}, ${stateName(d.ent)}<br>` +
+      `<b>Type:</b> ${typeLabel[d.type]}`
+    ).addTo(map);
   });
   map.on("mouseleave", "ejidos-fill", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
   map.on("click", "ejidos-fill", e => showEjido(e.features[0].properties.id));
 }
 
-// geography menus: state or/to municipality or/to ejido
+// geography menus: state -> municipality -> ejido 
 
 const stateName = ent => estados.features.find(f => f.properties.cve_ent === ent).properties.nomgeo;
 
@@ -113,10 +117,10 @@ function fillStates() {
     .forEach(p => menu.append("option").attr("value", p.cve_ent).text(p.nomgeo));
 }
 
-// lower case without accents, so "michoacan" finds "Michoacán".
+// lower case without accents, so "michoacan" finds "Michoacán"
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-// all municipalities grouped by state or only those of the chosen state
+// all municipalities grouped by state, or only those of the chosen state
 // the filter text keeps municipalities whose own name or state name contains it
 function fillMunicipios(ent, value = "") {
   const q = norm(d3.select("#mun-filter").property("value").trim());
@@ -192,7 +196,7 @@ function initControls() {
   });
 }
 
-// apply a geography, zoom to it on the map and redraw the panel 
+// apply a geography: zoom to it and redraw the panel.
 function apply(ent, mun, ejido) {
   Object.assign(sel, { ent, mun, ejido });
   let target = null;
@@ -254,7 +258,7 @@ function updatePanel() {
   drawSummary(title, chosen, sel.ent ? rows.filter(r => sel.types.includes(r.type)) : null);
 }
 
-// businesses (right now still the 1% DENUE sample)
+// businesses: the 1% DENUE sample, loaded the first time it is requested 
 
 function toggleBusinesses(show) {
   if (map.getLayer("denue")) {
