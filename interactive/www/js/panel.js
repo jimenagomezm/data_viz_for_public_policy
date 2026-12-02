@@ -1,4 +1,4 @@
-// side panel: summary of the current selection or the profile of one ejido, key facts etc
+// Side panel: summary of the current selection, or the profile of one ejido.
 
 const TYPES = [
   { key: "común", label: "Common", color: "#2e7d4f" },
@@ -21,18 +21,18 @@ const PANEL_WIDTH = 340;
 const fmt = d3.format(",.0f");
 const pct = d3.format(".0%");
 
-// share of ejidos of each type
+// Share of ejidos of each type.
 function typeShares(rows) {
   return TYPES.map(t => rows.filter(r => r.type === t.key).length / (rows.length || 1));
 }
 
-// land cover shares, weighted by each ejido's classified area.
+// Land cover shares, weighted by each ejido's classified area.
 function coverShares(rows) {
   const total = d3.sum(rows, r => r.cob_area_ha) || 1;
   return COVERS.map(c => d3.sum(rows, r => r[c.key] * r.cob_area_ha) / total);
 }
 
-// horizontal bars of shares and reference tick (to give sense of selection relative to group)
+// Horizontal bars of shares in [0, 1]; `ref` (optional) adds a reference tick.
 function bars(container, items) {
   const rowH = 20, labelW = 120, valueW = 40;
   const x = d3.scaleLinear([0, 1], [labelW, PANEL_WIDTH - valueW]);
@@ -66,10 +66,10 @@ function drawSummary(title, rows, reference) {
   panel.append("h4").text("Ejido land by cover (2022)");
   bars(panel, COVERS.map((c, i) => ({ label: c.label, value: cov[i], ref: refCov && refCov[i] })));
 
-  if (reference) panel.append("p").attr("class", "caption").text("Black tick: national value.");
+  if (reference) panel.append("p").attr("class", "caption").html("<b>Black tick:</b> national value.");
 }
 
-// one strip plot, every ejido in the state as a dot and this ejido as a red line
+// One strip plot: every ejido in the state as a dot, this ejido as a red line.
 function strip(container, rows, current, value, scale, label, onSelect) {
   const h = 70, pad = 14;
   const x = scale.range([pad, PANEL_WIDTH - pad]);
@@ -101,7 +101,7 @@ function drawProfile(e, stateRows, onSelect) {
   const refCov = coverShares(stateRows);
   panel.append("h4").text("Land cover of this ejido (2022)");
   bars(panel, COVERS.map((c, i) => ({ label: c.label, value: e[c.key], ref: refCov[i] })));
-  panel.append("p").attr("class", "caption").text("Black tick: state value.");
+  panel.append("p").attr("class", "caption").html("<b>Black tick:</b> state value.");
 
   panel.append("h4").text(`Among the ${fmt(stateRows.length)} ejidos of ${e.estado}`);
   const sized = stateRows.filter(r => r.sup_total_ha > 0);

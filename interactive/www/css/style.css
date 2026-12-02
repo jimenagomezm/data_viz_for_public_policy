@@ -96,7 +96,8 @@ main {
   border: 1px solid var(--ink);
   cursor: pointer;
 }
-#ok { background: var(--ink); color: #fff; }
+#ok { background: #5c5c5c; border-color: #5c5c5c; color: #fff; }   /* medium-dark grey */
+#ok:hover { background: var(--ink); border-color: var(--ink); }
 .buttons button:hover { background: var(--ink); color: #fff; }
 /* green while the menus have changes that are not applied yet (map.js, markPending) */
 #ok.pending, #ok.pending:hover { background: var(--comun); border-color: var(--comun); }
@@ -120,6 +121,7 @@ main {
 #panel .dot { cursor: pointer; opacity: 0.75; }
 #panel .dot:hover { opacity: 1; stroke: var(--ink); }
 #panel .caption { color: var(--muted); font-size: 12px; margin: 4px 0; }
+#panel .caption b { color: var(--ink); }
 #panel .error { color: var(--highlight); }
 
 footer { border-top: 1px solid var(--rule); padding: 8px 0 32px; color: var(--muted); font-size: 12px; }
