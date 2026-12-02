@@ -30,7 +30,7 @@ h2 {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-  margin: 10px 0 4px;
+  margin: 8px 0 4px;
 }
 .lede { font: 15px/1.5 var(--serif); max-width: 1150px; margin: 0 auto 6px; text-align: center; }
 /* Starting points: three buttons under the introduction */
@@ -83,7 +83,10 @@ main {
 .swatch.parcelado { background: var(--parcelado); }
 #cover-legend { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 12px; }
 #cover-legend .ramp { flex: 1; height: 10px; background: linear-gradient(to right, #f2f0f7, #3f007d); }
-.note { color: var(--muted); font-size: 12px; margin: 4px 0; }
+.biz-row { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+#business-legend { display: flex; flex: 1; align-items: center; gap: 4px; color: var(--muted); font-size: 11px; }
+#business-legend .ramp { flex: 1; height: 10px; background: linear-gradient(to right, #c6dbef, #6baed6, #2171b5, #08306b); }
+.note { color: var(--muted); font-size: 11.5px; line-height: 1.35; margin: 2px 0 0; }
 .buttons { display: flex; gap: 8px; margin-top: 8px; }
 .buttons button {
   flex: 1;

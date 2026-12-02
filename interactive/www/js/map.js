@@ -270,36 +270,120 @@ function updatePanel() {
   drawSummary(title, chosen, sel.ent ? rows.filter(r => sel.types.includes(r.type)) : null);
 }
 
-// businesses: the 1% DENUE sample, loaded the first time it is requested 
+// businesses (DENUE, all 6.1M): zoomed out, a heat map of 5 km cells
+// (denue_grid.csv); zoomed in, the points of the municipalities on screen
+// (denue_mun/<cvegeo>.csv). Both files are written by prep_data.R, section 8.
+
+const POINTS_ZOOM = 9;     // from this zoom on, points replace the heat map
+const MAX_MUNS = 80;       // don't load points while more municipalities than this are on screen
+const BIZ_COLOR = "#2166ac";
+const SECTOR_EN = {
+  "11": "Agriculture, forestry and fishing", "21": "Mining", "22": "Utilities",
+  "23": "Construction", "31": "Manufacturing", "43": "Wholesale trade", "46": "Retail trade",
+  "48": "Transportation and warehousing", "51": "Information and media",
+  "52": "Finance and insurance", "53": "Real estate and rental",
+  "54": "Professional and technical services", "55": "Corporate offices",
+  "56": "Business support services", "61": "Educational services",
+  "62": "Health care and social assistance", "71": "Arts, entertainment and recreation",
+  "72": "Accommodation and food services", "81": "Other services", "93": "Government"
+};
+let bizCodes = [];             // SCIAN codes of the chosen sector ([] = all sectors)
+const munPoints = new Map();   // cvegeo -> promise of that municipality's points (downloaded once)
+let munBoxes = null;           // bounding box of every municipality, to know which are on screen
+let pointsRequest = 0;         // so a slow, older download cannot overwrite a newer one
+
+// Heat-map weight of a cell: its number of businesses (of the chosen sector), on a log
+// scale so that Mexico City (44,621 in one cell) does not hide everything else.
+function heatWeight() {
+  const get = c => ["coalesce", ["get", "s" + c], 0];
+  const n = bizCodes.length === 0 ? ["get", "total"]
+          : bizCodes.length === 1 ? get(bizCodes[0])
+          : ["+", ...bizCodes.map(get)];
+  return ["/", ["ln", ["+", 1, n]], Math.log(1 + 44621)];
+}
 
 function toggleBusinesses(show) {
-  if (map.getLayer("denue")) {
-    map.setLayoutProperty("denue", "visibility", show ? "visible" : "none");
+  d3.select("#business-legend").property("hidden", !show);
+  if (map.getLayer("denue-heat")) {
+    ["denue-heat", "denue-pts"].forEach(id =>
+      map.setLayoutProperty(id, "visibility", show ? "visible" : "none"));
+    loadPoints();
     return;
   }
-  d3.csv("data/denue_sample.csv").then(data => {
-    const features = data.map(d => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: [+d.longitud, +d.latitud] },
-      properties: { sector: d.sector_label }
-    }));
-    map.addSource("denue", { type: "geojson", data: { type: "FeatureCollection", features } });
-    map.addLayer({ id: "denue", type: "circle", source: "denue",
+  Promise.all([
+    d3.csv("data/denue_grid.csv", d3.autoType),
+    d3.csv("data/denue_by_sector.csv")
+  ]).then(([grid, sectors]) => {
+    map.addSource("denue-grid", { type: "geojson", data: { type: "FeatureCollection",
+      features: grid.map(({ lon, lat, ...counts }) =>
+        ({ type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: counts })) } });
+    map.addLayer({ id: "denue-heat", type: "heatmap", source: "denue-grid", maxzoom: POINTS_ZOOM + 1,
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["zoom"], 5, 1, 12, 3.5],
-        "circle-color": "#222",
-        "circle-opacity": 0.6
+        "heatmap-weight": heatWeight(),
+        "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 4, 5, 9, 30],
+        "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 4, 0.5, 9, 1.2],
+        "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"],
+          0, "rgba(33,102,172,0)", 0.2, "#c6dbef", 0.5, "#6baed6", 0.8, "#2171b5", 1, "#08306b"],
+        "heatmap-opacity": ["interpolate", ["linear"], ["zoom"], POINTS_ZOOM - 0.5, 0.85, POINTS_ZOOM + 0.5, 0]
       } }, "ejido-selected");
 
-    const sectors = [...new Set(data.map(d => d.sector_label))].sort();
-    d3.select("#sector").selectAll("option.s").data(sectors).join("option")
-      .attr("class", "s").attr("value", d => d).text(d => d);
+    const fadeIn = ["interpolate", ["linear"], ["zoom"], POINTS_ZOOM - 0.5, 0, POINTS_ZOOM + 0.5, 0.9];
+    map.addSource("denue-pts", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+    map.addLayer({ id: "denue-pts", type: "circle", source: "denue-pts", minzoom: POINTS_ZOOM - 0.5,
+      paint: {
+        "circle-radius": ["interpolate", ["linear"], ["zoom"], 9, 1.5, 12, 2.5, 15, 4.5],
+        "circle-color": BIZ_COLOR,
+        "circle-stroke-color": "#fff",
+        "circle-stroke-width": 0.4,
+        "circle-opacity": fadeIn,
+        "circle-stroke-opacity": fadeIn
+      } }, "ejido-selected");
+
+    // Sector menu: SCIAN splits manufacturing (31-33) and transportation (48-49)
+    // into several codes with the same name, so codes are grouped by name.
+    const groups = d3.groups(sectors, d => d.sector_label).map(([es, list]) => {
+      const codes = list.map(d => d.sector_code).sort();
+      return { codes, label: `${SECTOR_EN[codes[0]]} (${es})` };
+    }).sort((a, b) => d3.ascending(a.label, b.label));
+    d3.select("#sector").selectAll("option.s").data(groups).join("option")
+      .attr("class", "s").attr("value", d => d.codes.join(",")).text(d => d.label);
+
+    map.on("moveend", loadPoints);
     setBusinessFilter();
+    loadPoints();
+  });
+}
+
+// Download (once) the points of the municipalities on screen and show only those.
+function loadPoints() {
+  if (!d3.select("#show-business").property("checked") || map.getZoom() < POINTS_ZOOM - 0.5) return;
+  if (!munBoxes) munBoxes = municipios.features.map(f => ({ id: f.properties.cvegeo, box: bbox(f) }));
+  const b = map.getBounds();
+  const onScreen = munBoxes.filter(m =>
+    m.box[0][0] < b.getEast() && m.box[1][0] > b.getWest() &&
+    m.box[0][1] < b.getNorth() && m.box[1][1] > b.getSouth());
+  if (onScreen.length > MAX_MUNS) return;
+
+  const request = ++pointsRequest;
+  Promise.all(onScreen.map(({ id }) => {
+    if (!munPoints.has(id)) {
+      munPoints.set(id, d3.csv(`data/denue_mun/${id}.csv`).then(data => data.map(d => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [+d.lon, +d.lat] },
+        properties: { s: d.sector }
+      }))).catch(() => []));   // a municipality with no businesses has no file
+    }
+    return munPoints.get(id);
+  })).then(lists => {
+    if (request !== pointsRequest) return;
+    map.getSource("denue-pts").setData({ type: "FeatureCollection", features: lists.flat() });
   });
 }
 
 function setBusinessFilter() {
-  if (!map.getLayer("denue")) return;
-  const s = d3.select("#sector").property("value");
-  map.setFilter("denue", s ? ["==", ["get", "sector"], s] : null);
+  const v = d3.select("#sector").property("value");
+  bizCodes = v ? v.split(",") : [];
+  if (!map.getLayer("denue-heat")) return;
+  map.setPaintProperty("denue-heat", "heatmap-weight", heatWeight());
+  map.setFilter("denue-pts", bizCodes.length ? ["in", ["get", "s"], ["literal", bizCodes]] : null);
 }

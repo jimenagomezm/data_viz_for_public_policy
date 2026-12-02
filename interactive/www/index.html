@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ejido Explorer</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
   <div class="screen">
@@ -65,10 +65,13 @@
       <div id="cover-legend" hidden><span>0%</span><span class="ramp"></span><span>100%</span></div>
 
       <h2>Businesses (DENUE)</h2>
-      <label class="check"><input type="checkbox" id="show-business">Show businesses</label>
-      <label for="sector">Sector</label>
-      <select id="sector"><option value="">All sectors</option></select>
-      <p class="note">Draft: a 1% random sample of establishments.</p>
+      <div class="biz-row">
+        <label class="check"><input type="checkbox" id="show-business">Show businesses</label>
+        <div id="business-legend" hidden><span>Fewer</span><span class="ramp"></span><span>More</span></div>
+      </div>
+      <select id="sector" aria-label="Sector"><option value="">All sectors</option></select>
+      <p class="note">Heat map when zoomed out. Zoom in to a municipality to see each of the
+        6.1M businesses as a point.</p>
     </aside>
 
     <div id="map"></div>
@@ -83,7 +86,8 @@
       <li>Ejido boundaries and agrarian registry (PHINA): Registro Agrario Nacional,
         <a href="https://datos.ran.gob.mx/conjuntoDatosPublico.php">datos.ran.gob.mx</a>.</li>
       <li>Businesses: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), 05/2026,
-        <a href="https://www.inegi.org.mx/app/mapa/denue/">inegi.org.mx/app/mapa/denue</a>.</li>
+        <a href="https://www.inegi.org.mx/app/mapa/denue/">inegi.org.mx/app/mapa/denue</a>.
+        In rural towns, DENUE places every business at the centre of the town.</li>
       <li>Land cover: NASA/USGS MCD12Q1 MODIS Land Cover, 2022,
         <a href="https://lpdaac.usgs.gov/products/mcd12q1v061/">doi:10.5067/MODIS/MCD12Q1.061</a>.</li>
       <li>State and municipal boundaries: INEGI, Marco Geoestadístico, December 2025,
@@ -94,6 +98,6 @@
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
   <script src="js/panel.js"></script>
-  <script src="js/map.js?v=2"></script>
+  <script src="js/map.js?v=4"></script>
 </body>
 </html>
