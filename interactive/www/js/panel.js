@@ -33,26 +33,33 @@ function coverShares(rows) {
 }
 
 // Horizontal bars of shares in [0, 1]; `ref` (optional) adds a reference tick.
+// With `value2` (compare mode) each row has two bars: solid = first place, light = second.
 function bars(container, items) {
-  const rowH = 20, labelW = 120, valueW = 40;
+  const paired = items[0].value2 != null;
+  const rowH = paired ? 28 : 20, barH = paired ? 9 : 12, labelW = 120, valueW = 40;
+  const series = paired ? [{ key: "value", y: 4, opacity: 1 }, { key: "value2", y: 15, opacity: 0.45 }]
+                        : [{ key: "value", y: 4, opacity: 1 }];
   const x = d3.scaleLinear([0, 1], [labelW, PANEL_WIDTH - valueW]);
   const svg = container.append("svg")
     .attr("width", PANEL_WIDTH).attr("height", items.length * rowH);
   const g = svg.selectAll("g").data(items).join("g")
     .attr("transform", (d, i) => `translate(0,${i * rowH})`);
-  g.append("text").attr("y", 14).text(d => d.label);
-  g.append("rect").attr("class", "track")
-    .attr("x", x(0)).attr("y", 4).attr("width", x(1) - x(0)).attr("height", 12);
-  g.append("rect")
-    .attr("x", x(0)).attr("y", 4).attr("width", d => x(d.value) - x(0)).attr("height", 12)
-    .attr("fill", d => d.color || "#555");
+  g.append("text").attr("y", paired ? 18 : 14).text(d => d.label);
+  series.forEach(s => {
+    g.append("rect").attr("class", "track")
+      .attr("x", x(0)).attr("y", s.y).attr("width", x(1) - x(0)).attr("height", barH);
+    g.append("rect")
+      .attr("x", x(0)).attr("y", s.y).attr("width", d => x(d[s.key]) - x(0)).attr("height", barH)
+      .attr("fill", d => d.color || "#555").attr("fill-opacity", s.opacity);
+    g.append("text").attr("x", PANEL_WIDTH - valueW + 6).attr("y", s.y + barH - 1)
+      .style("font-size", paired ? "10px" : null).text(d => pct(d[s.key]));
+  });
   g.filter(d => d.ref != null).append("line").attr("class", "marker")
-    .attr("x1", d => x(d.ref)).attr("x2", d => x(d.ref)).attr("y1", 1).attr("y2", 19);
-  g.append("text").attr("x", PANEL_WIDTH - valueW + 6).attr("y", 14).text(d => pct(d.value));
+    .attr("x1", d => x(d.ref)).attr("x2", d => x(d.ref)).attr("y1", 1).attr("y2", rowH - 1);
 }
 
 function drawSummary(title, rows, reference) {
-  const panel = d3.select("#panel").html("");
+  const panel = d3.select("#panel-body").html("");
   panel.append("h3").text(title);
   panel.append("p").attr("class", "facts").html(
     `${fmt(rows.length)} ejidos · ${d3.format(",.1f")(d3.sum(rows, r => r.sup_total_ha) / 1e6)} M ha<br>` +
@@ -91,7 +98,7 @@ function strip(container, rows, current, value, scale, label, onSelect) {
 }
 
 function drawProfile(e, stateRows, onSelect) {
-  const panel = d3.select("#panel").html("");
+  const panel = d3.select("#panel-body").html("");
   panel.append("h3").text(`Ejido ${e.nombre_ejido}`);
   panel.append("p").attr("class", "facts").html(
     `${e.nombre_municipio}, ${e.estado} · ${typeLabel[e.type]} ejido<br>` +
@@ -113,4 +120,34 @@ function drawProfile(e, stateRows, onSelect) {
     d3.scaleSymlog(d3.extent(stateRows, r => r.density)).constant(0.1),
     "Businesses per km² (symmetric log scale)", onSelect);
   panel.append("p").attr("class", "caption").text("Click a dot to open that ejido.");
+}
+
+
+// Compare mode: two places (state or municipality), each { title, rows }.
+function drawCompare(a, b) {
+  const panel = d3.select("#panel-body").html("");
+  panel.append("h3").text(`${a.title} vs ${b.title}`);
+  panel.append("p").attr("class", "caption").html(
+    `<b>Solid bar:</b> ${a.title}. <b>Light bar:</b> ${b.title} (pink border on the map).`);
+
+  const ta = typeShares(a.rows), tb = typeShares(b.rows);
+  panel.append("h4").text("Ejidos by type");
+  bars(panel, TYPES.map((t, i) => ({ label: t.label, value: ta[i], value2: tb[i], color: t.color })));
+
+  const ca = coverShares(a.rows), cb = coverShares(b.rows);
+  panel.append("h4").text("Ejido land by cover (2022)");
+  bars(panel, COVERS.map((c, i) => ({ label: c.label, value: ca[i], value2: cb[i] })));
+
+  const stats = [
+    ["Ejidos", r => fmt(r.length)],
+    ["Surface (M ha)", r => d3.format(",.1f")(d3.sum(r, d => d.sup_total_ha) / 1e6)],
+    ["Businesses inside ejidos", r => fmt(d3.sum(r, d => d.n_inside))],
+    ["Businesses per km² of ejido",
+      r => d3.format(",.2f")(d3.sum(r, d => d.n_inside) / (d3.sum(r, d => d.area_km2) || 1))]
+  ];
+  panel.append("h4").text("In numbers");
+  const table = panel.append("table").attr("class", "compare");
+  table.append("tr").selectAll("th").data(["", a.title, b.title]).join("th").text(d => d);
+  stats.forEach(([label, f]) =>
+    table.append("tr").selectAll("td").data([label, f(a.rows), f(b.rows)]).join("td").text(d => d));
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ejido Explorer</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
   <div class="screen">
@@ -76,7 +76,18 @@
 
     <div id="map"></div>
 
-    <aside id="panel"></aside>
+    <aside id="panel">
+      <div id="compare-box">
+        <label class="check"><input type="checkbox" id="compare">Compare with…</label>
+        <div id="compare-menus" hidden>
+          <select id="cmp-state" aria-label="State to compare"><option value="">All of Mexico</option></select>
+          <select id="cmp-mun" aria-label="Municipality to compare" disabled><option value="">All municipalities</option></select>
+        </div>
+        <p class="note" id="compare-note" hidden>Comparison works for states and municipalities.
+          Set the ejido menu back to "All ejidos" to use it.</p>
+      </div>
+      <div id="panel-body"></div>
+    </aside>
   </main>
   </div>
 
@@ -97,7 +108,7 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="js/panel.js?v=3"></script>
-  <script src="js/map.js?v=4"></script>
+  <script src="js/panel.js?v=4"></script>
+  <script src="js/map.js?v=5"></script>
 </body>
 </html>

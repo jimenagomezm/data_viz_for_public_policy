@@ -106,8 +106,17 @@ main {
 #map { border: 1px solid var(--rule); }
 .maplibregl-popup-content { font: 12px var(--sans); padding: 6px 8px; }
 
-/* Panel */
-#panel { overflow-y: auto; border-left: 1px solid var(--rule); padding-left: 20px; }
+/* Panel: compare box fixed on top, the body below scrolls */
+#panel { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--rule); padding-left: 20px; }
+#panel-body { overflow-y: auto; flex: 1; }
+#compare-box { font-size: 13px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--rule); }
+#compare-box label.check { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; }
+#compare-menus { display: flex; gap: 6px; margin-top: 4px; }
+#compare-menus select { flex: 1; min-width: 0; padding: 3px 6px; font: inherit; border: 1px solid #c51b7d; background: #fff; }
+#panel table.compare { border-collapse: collapse; width: 100%; font-size: 12px; }
+#panel table.compare th, #panel table.compare td { padding: 3px 4px; border-bottom: 1px solid var(--rule); text-align: right; }
+#panel table.compare th { font-weight: 600; }
+#panel table.compare th:first-child, #panel table.compare td:first-child { text-align: left; color: var(--muted); }
 #panel h3 { font: normal 22px/1.2 var(--serif); margin: 0 0 4px; }
 #panel .facts { color: var(--muted); margin: 0 0 4px; }
 #panel h4 { font: 600 13px var(--sans); margin: 18px 0 6px; }

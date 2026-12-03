@@ -1,10 +1,12 @@
 // map, controls and the link between them and the side panel
 // geography (state -> municipality -> ejido) is applied with "Show selection"
 // ejido type, land cover and businesses update the map immediately
+// "Compare with…" (right panel) adds a second state or municipality, applied immediately
 
 const MEXICO = [[-117.5, 14.3], [-86.5, 32.8]];
 const ALL_TYPES = ["común", "mixto", "parcelado"];
-const sel = { ent: "", mun: "", ejido: "", types: ALL_TYPES, cover: "" };
+const CMP_COLOR = "#c51b7d";   // border of the second place in compare mode
+const sel = { ent: "", mun: "", ejido: "", types: ALL_TYPES, cover: "", cmp: null };   // cmp = { ent, mun }
 let rows, byId, ejidoGeo, municipios, estados;
 
 const map = new maplibregl.Map({
@@ -29,6 +31,7 @@ function parseRow(d) {
     share_parcelada: Math.min(Math.max(num("share_parcelada"), 0), 1),  //registry has values > 1
     num_ejidatarios: num("num_ejidatarios"),
     n_inside: num("n_inside"),
+    area_km2: num("area_ejido_km2"),
     density: num("area_ejido_km2") > 0 ? num("n_inside") / num("area_ejido_km2") : 0,
     ever_dominio_pleno: d.ever_dominio_pleno === "TRUE",
     cob_area_ha: num("cob_area_ha")
@@ -67,7 +70,7 @@ const dataLoaded = Promise.all([
   initControls();
   update();
 }).catch(err => {
-  d3.select("#panel").html(
+  d3.select("#panel-body").html(
     `<p class="error">The data could not be loaded. Open this page through a web server
      (e.g. <code>python3 -m http.server</code>), not by double-clicking the file.</p>`);
   console.error(err);
@@ -89,6 +92,10 @@ function addLayers() {
     paint: { "line-color": "#222", "line-width": 1.8 } });
   map.addLayer({ id: "estados-line", type: "line", source: "estados",
     paint: { "line-color": "#333", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1.2, 8, 2.2] } });
+  map.addLayer({ id: "cmp-state-line", type: "line", source: "estados",
+    paint: { "line-color": CMP_COLOR, "line-width": 3 } });
+  map.addLayer({ id: "cmp-mun-line", type: "line", source: "municipios",
+    paint: { "line-color": CMP_COLOR, "line-width": 2.5 } });
   map.addLayer({ id: "ejido-selected", type: "line", source: "ejidos",
     paint: { "line-color": "#b2182b", "line-width": 2.5 } });
 
@@ -111,10 +118,10 @@ function addLayers() {
 const stateName = ent => estados.features.find(f => f.properties.cve_ent === ent).properties.nomgeo;
 
 function fillStates() {
-  const menu = d3.select("#state");
+  const menus = d3.selectAll("#state, #cmp-state");
   estados.features.map(f => f.properties)
     .sort((a, b) => d3.ascending(a.nomgeo, b.nomgeo))
-    .forEach(p => menu.append("option").attr("value", p.cve_ent).text(p.nomgeo));
+    .forEach(p => menus.append("option").attr("value", p.cve_ent).text(p.nomgeo));
 }
 
 // lower case without accents, so "michoacan" finds "Michoacán"
@@ -192,6 +199,13 @@ function initControls() {
   });
   d3.select("#reset").on("click", reset);
 
+  d3.select("#compare").on("change", function () {
+    d3.select("#compare-menus").property("hidden", !this.checked);
+    setCompare();
+  });
+  d3.select("#cmp-state").on("change", function () { fillCmpMunicipios(this.value); setCompare(); });
+  d3.select("#cmp-mun").on("change", setCompare);
+
   d3.selectAll("input[name=type]").on("change", () => {
     sel.types = d3.selectAll("input[name=type]:checked").nodes().map(n => n.value);
     update();
@@ -210,6 +224,8 @@ function initControls() {
 // apply a geography: zoom to it and redraw the panel.
 function apply(ent, mun, ejido) {
   Object.assign(sel, { ent, mun, ejido });
+  markPending();
+  if (sel.cmp && !ejido) { setCompare(); return; }   // compare mode: zoom to both places
   let target = null;
   if (ejido) target = ejidoGeo.features.find(f => f.properties.id === ejido);
   else if (mun) target = municipios.features.find(f => f.properties.cvegeo === mun);
@@ -226,11 +242,46 @@ function showEjido(id) {
   apply(d.ent, d.mun, id);
 }
 
+// compare mode: the second menu pair lists only states and municipalities
+function fillCmpMunicipios(ent) {
+  const menu = d3.select("#cmp-mun").property("disabled", !ent);
+  menu.selectAll("option:not(:first-child)").remove();
+  municipios.features.map(f => f.properties).filter(p => p.cve_ent === ent)
+    .sort((a, b) => d3.ascending(a.nomgeo, b.nomgeo))
+    .forEach(p => menu.append("option").attr("value", p.cvegeo).text(p.nomgeo));
+  menu.property("value", "");
+}
+
+// bounding box of a state or municipality ("" = all of Mexico)
+function regionBox(ent, mun) {
+  if (mun) return bbox(municipios.features.find(f => f.properties.cvegeo === mun));
+  if (ent) return bbox(estados.features.find(f => f.properties.cve_ent === ent));
+  return MEXICO;
+}
+
+// read the compare menus into sel.cmp and zoom so both places are on screen
+function setCompare() {
+  sel.cmp = d3.select("#compare").property("checked")
+    ? { ent: d3.select("#cmp-state").property("value"), mun: d3.select("#cmp-mun").property("value") }
+    : null;
+  if (sel.cmp && !sel.ejido) {
+    const a = regionBox(sel.ent, sel.mun), b = regionBox(sel.cmp.ent, sel.cmp.mun);
+    map.fitBounds([[Math.min(a[0][0], b[0][0]), Math.min(a[0][1], b[0][1])],
+                   [Math.max(a[1][0], b[1][0]), Math.max(a[1][1], b[1][1])]], { padding: 40 });
+  }
+  update();
+}
+
 function reset() {
   Object.assign(sel, { types: ALL_TYPES, cover: "" });
   d3.selectAll("input[name=type]").property("checked", true);
   d3.select("input[name=cover][value='']").property("checked", true);
   d3.select("#mun-filter").property("value", "");
+  d3.select("#compare").property("checked", false);
+  d3.select("#compare-menus").property("hidden", true);
+  d3.select("#cmp-state").property("value", "");
+  fillCmpMunicipios("");
+  sel.cmp = null;
   setMenus("", "", "");
   apply("", "", "");
 }
@@ -244,12 +295,16 @@ function update() {
 
 function updateMap() {
   const ejidoFilter = ["all", ["in", ["get", "type"], ["literal", sel.types]]];
-  if (sel.ent) ejidoFilter.push(["==", ["get", "ent"], sel.ent]);
+  const ents = sel.cmp ? [sel.ent, sel.cmp.ent] : [sel.ent];   // "" = all of Mexico
+  if (!ents.includes("")) ejidoFilter.push(["in", ["get", "ent"], ["literal", ents]]);
   map.setFilter("ejidos-fill", ejidoFilter);
   map.setFilter("ejidos-line", ejidoFilter);
   map.setFilter("ejido-selected", ["==", ["get", "id"], sel.ejido]);
-  map.setFilter("municipios-line", ["==", ["get", "cve_ent"], sel.ent]);
+  map.setFilter("municipios-line", ["in", ["get", "cve_ent"], ["literal", ents]]);
   map.setFilter("municipio-selected", ["==", ["get", "cvegeo"], sel.mun]);
+  const cmp = sel.cmp && !sel.ejido ? sel.cmp : { ent: "", mun: "" };
+  map.setFilter("cmp-state-line", ["==", ["get", "cve_ent"], cmp.mun ? "" : cmp.ent]);
+  map.setFilter("cmp-mun-line", ["==", ["get", "cvegeo"], cmp.mun]);
 
   map.setPaintProperty("ejidos-fill", "fill-color", sel.cover
     ? ["interpolate", ["linear"], ["get", sel.cover], 0, "#f2f0f7", 1, "#3f007d"]
@@ -258,16 +313,26 @@ function updateMap() {
 }
 
 function updatePanel() {
+  // comparison is for states and municipalities only, not for a single ejido
+  d3.select("#compare-note").property("hidden", !(sel.ejido && sel.cmp));
   if (sel.ejido) {
     const e = byId.get(sel.ejido);
     drawProfile(e, rows.filter(r => r.ent === e.ent), showEjido);
     return;
   }
-  const chosen = rows.filter(r => sel.types.includes(r.type) &&
-    (!sel.ent || r.ent === sel.ent) && (!sel.mun || r.mun === sel.mun));
-  let title = sel.ent ? stateName(sel.ent) : "All of Mexico";
-  if (sel.mun) title = `${municipios.features.find(f => f.properties.cvegeo === sel.mun).properties.nomgeo}, ${title}`;
-  drawSummary(title, chosen, sel.ent ? rows.filter(r => sel.types.includes(r.type)) : null);
+  const region = (ent, mun) => rows.filter(r => sel.types.includes(r.type) &&
+    (!ent || r.ent === ent) && (!mun || r.mun === mun));
+  const title = (ent, mun) => {
+    const t = ent ? stateName(ent) : "All of Mexico";
+    return mun ? `${municipios.features.find(f => f.properties.cvegeo === mun).properties.nomgeo}, ${t}` : t;
+  };
+  if (sel.cmp) {
+    drawCompare({ title: title(sel.ent, sel.mun), rows: region(sel.ent, sel.mun) },
+                { title: title(sel.cmp.ent, sel.cmp.mun), rows: region(sel.cmp.ent, sel.cmp.mun) });
+    return;
+  }
+  drawSummary(title(sel.ent, sel.mun), region(sel.ent, sel.mun),
+              sel.ent ? rows.filter(r => sel.types.includes(r.type)) : null);
 }
 
 // businesses (DENUE, all 6.1M): zoomed out, a heat map of 5 km cells
