@@ -7,7 +7,7 @@ const MEXICO = [[-117.5, 14.3], [-86.5, 32.8]];
 const ALL_TYPES = ["común", "mixto", "parcelado"];
 const CMP_COLOR = "#c51b7d";   // border of the second place in compare mode
 const sel = { ent: "", mun: "", ejido: "", types: ALL_TYPES, cover: "", cmp: null };   // cmp = { ent, mun }
-let rows, byId, ejidoGeo, municipios, estados;
+let rows, byId, ejidoGeo, municipios, estados, ctxMun, ctxEst;
 
 const map = new maplibregl.Map({
   container: "map",
@@ -40,6 +40,14 @@ function parseRow(d) {
   return r;
 }
 
+// Context tables (prep_data.R section 9): keys stay text ("01001"), the rest are numbers
+// and an empty cell is a missing value (null).
+function parseCtx(d) {
+  const r = {};
+  for (const k in d) r[k] = (k === "cvegeo" || k === "cve_ent") ? d[k] : (d[k] === "" ? null : +d[k]);
+  return r;
+}
+
 // Bounding box of a geojson feature
 function bbox(feature) {
   const pts = feature.geometry.coordinates.flat(Infinity);
@@ -52,8 +60,12 @@ const dataLoaded = Promise.all([
   d3.csv("data/ejidos.csv", parseRow),
   d3.json("data/ejidos.geojson"),
   d3.json("data/municipios.geojson"),
-  d3.json("data/estados.geojson")
-]).then(([r, eg, mg, sg]) => {
+  d3.json("data/estados.geojson"),
+  d3.csv("data/contexto_municipios.csv", parseCtx),
+  d3.csv("data/contexto_estados.csv", parseCtx)
+]).then(([r, eg, mg, sg, cm, ce]) => {
+  ctxMun = new Map(cm.map(d => [d.cvegeo, d]));
+  ctxEst = new Map(ce.map(d => [d.cve_ent, d]));   // "00" = all of Mexico
   rows = r;
   byId = new Map(rows.map(d => [d.cve_unica, d]));
   municipios = mg;
@@ -317,7 +329,7 @@ function updatePanel() {
   d3.select("#compare-note").property("hidden", !(sel.ejido && sel.cmp));
   if (sel.ejido) {
     const e = byId.get(sel.ejido);
-    drawProfile(e, rows.filter(r => r.ent === e.ent), showEjido);
+    drawProfile(e, rows.filter(r => r.ent === e.ent), showEjido, ctxMun.get(e.mun));
     return;
   }
   const region = (ent, mun) => rows.filter(r => sel.types.includes(r.type) &&
@@ -326,13 +338,16 @@ function updatePanel() {
     const t = ent ? stateName(ent) : "All of Mexico";
     return mun ? `${municipios.features.find(f => f.properties.cvegeo === mun).properties.nomgeo}, ${t}` : t;
   };
+  // context of the whole place (not only its ejidos), from the tables of section 9
+  const ctx = (ent, mun) => mun ? ctxMun.get(mun) : ctxEst.get(ent || "00");
+  const place = (ent, mun) => ({ title: title(ent, mun), rows: region(ent, mun), ctx: ctx(ent, mun) });
   if (sel.cmp) {
-    drawCompare({ title: title(sel.ent, sel.mun), rows: region(sel.ent, sel.mun) },
-                { title: title(sel.cmp.ent, sel.cmp.mun), rows: region(sel.cmp.ent, sel.cmp.mun) });
+    drawCompare(place(sel.ent, sel.mun), place(sel.cmp.ent, sel.cmp.mun));
     return;
   }
+  const level = sel.mun ? "municipality" : sel.ent ? "state" : "country";
   drawSummary(title(sel.ent, sel.mun), region(sel.ent, sel.mun),
-              sel.ent ? rows.filter(r => sel.types.includes(r.type)) : null);
+              sel.ent ? rows.filter(r => sel.types.includes(r.type)) : null, ctx(sel.ent, sel.mun), level);
 }
 
 // businesses (DENUE, all 6.1M): zoomed out, a heat map of 5 km cells

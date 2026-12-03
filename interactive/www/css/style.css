@@ -117,6 +117,8 @@ main {
 #panel table.compare th, #panel table.compare td { padding: 3px 4px; border-bottom: 1px solid var(--rule); text-align: right; }
 #panel table.compare th { font-weight: 600; }
 #panel table.compare th:first-child, #panel table.compare td:first-child { text-align: left; color: var(--muted); }
+#panel table.compare .src { font-size: 10.5px; color: #999; }
+#panel table.compare tr.divider td { text-align: left; color: var(--ink); font-weight: 600; padding-top: 10px; }
 #panel h3 { font: normal 22px/1.2 var(--serif); margin: 0 0 4px; }
 #panel .facts { color: var(--muted); margin: 0 0 4px; }
 #panel h4 { font: 600 13px var(--sans); margin: 18px 0 6px; }

@@ -58,7 +58,32 @@ function bars(container, items) {
     .attr("x1", d => x(d.ref)).attr("x2", d => x(d.ref)).attr("y1", 1).attr("y2", rowH - 1);
 }
 
-function drawSummary(title, rows, reference) {
+// Context of a whole place (prep_data.R section 9). GDP exists only for states and Mexico.
+const money = v => "$" + fmt(v);
+const CONTEXT = [
+  { key: "poblacion", label: "Population", src: "Census 2020", f: fmt },
+  { key: "share_ejidal", label: "Area that is ejido", src: "RAN polygons, INEGI", f: pct },
+  { key: "share_pobreza", label: "People in poverty", src: "CONEVAL 2020", f: pct },
+  { key: "share_pobreza_ext", label: "In extreme poverty", src: "CONEVAL 2020", f: pct },
+  { key: "siap_valor_ha", label: "Crop value per sown ha", src: "SIAP 2023–25, pesos", f: money },
+  { key: "siap_siniestrada", label: "Sown area lost", src: "SIAP 2023–25", f: d3.format(".1%") },
+  { key: "pib_pc", label: "GDP per person", src: "INEGI 2023, 2018 pesos", f: money }
+];
+const ctxLabel = c => `${c.label}<br><span class="src">${c.src}</span>`;
+const ctxValue = (c, d) => d && d[c.key] != null ? c.f(d[c.key]) : "n.a.";
+const ctxShown = (...places) => CONTEXT.filter(c => c.key !== "pib_pc" || places.some(d => d && d.pib_pc != null));
+
+// Two-column table: label (with its source) and value.
+function contextTable(container, d) {
+  const table = container.append("table").attr("class", "compare");
+  ctxShown(d).forEach(c => {
+    const tr = table.append("tr");
+    tr.append("td").html(ctxLabel(c));
+    tr.append("td").text(ctxValue(c, d));
+  });
+}
+
+function drawSummary(title, rows, reference, ctx, level) {
   const panel = d3.select("#panel-body").html("");
   panel.append("h3").text(title);
   panel.append("p").attr("class", "facts").html(
@@ -74,6 +99,9 @@ function drawSummary(title, rows, reference) {
   bars(panel, COVERS.map((c, i) => ({ label: c.label, value: cov[i], ref: refCov && refCov[i] })));
 
   if (reference) panel.append("p").attr("class", "caption").html("<b>Black tick:</b> national value.");
+
+  panel.append("h4").text(`Context (whole ${level}, all land)`);
+  contextTable(panel, ctx);
 }
 
 // One strip plot: every ejido in the state as a dot, this ejido as a red line.
@@ -97,7 +125,7 @@ function strip(container, rows, current, value, scale, label, onSelect) {
     .attr("x1", x(value(current))).attr("x2", x(value(current))).attr("y1", 4).attr("y2", h - 16);
 }
 
-function drawProfile(e, stateRows, onSelect) {
+function drawProfile(e, stateRows, onSelect, munCtx) {
   const panel = d3.select("#panel-body").html("");
   panel.append("h3").text(`Ejido ${e.nombre_ejido}`);
   panel.append("p").attr("class", "facts").html(
@@ -120,6 +148,9 @@ function drawProfile(e, stateRows, onSelect) {
     d3.scaleSymlog(d3.extent(stateRows, r => r.density)).constant(0.1),
     "Businesses per km² (symmetric log scale)", onSelect);
   panel.append("p").attr("class", "caption").text("Click a dot to open that ejido.");
+
+  panel.append("h4").text(`Context: municipality of ${e.nombre_municipio} (all land)`);
+  contextTable(panel, munCtx);
 }
 
 
@@ -150,4 +181,13 @@ function drawCompare(a, b) {
   table.append("tr").selectAll("th").data(["", a.title, b.title]).join("th").text(d => d);
   stats.forEach(([label, f]) =>
     table.append("tr").selectAll("td").data([label, f(a.rows), f(b.rows)]).join("td").text(d => d));
+
+  // context of each whole place, below a divider row
+  table.append("tr").attr("class", "divider").append("td").attr("colspan", 3).text("Whole place, all land");
+  ctxShown(a.ctx, b.ctx).forEach(c => {
+    const tr = table.append("tr");
+    tr.append("td").html(ctxLabel(c));
+    tr.append("td").text(ctxValue(c, a.ctx));
+    tr.append("td").text(ctxValue(c, b.ctx));
+  });
 }

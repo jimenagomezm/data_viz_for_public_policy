@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ejido Explorer</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=13">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
   <div class="screen">
@@ -95,20 +95,29 @@
     <h2>Data sources</h2>
     <ul>
       <li>Ejido boundaries and agrarian registry (PHINA): Registro Agrario Nacional,
-        <a href="https://datos.ran.gob.mx/conjuntoDatosPublico.php">datos.ran.gob.mx</a>.</li>
+        <a href="https://datos.ran.gob.mx/conjuntoDatosPublico.php">datos.ran.gob.mx</a>.
+        Ejido area is measured from the RAN polygons (49% of the country); the RAN registry reports 46%.</li>
       <li>Businesses: INEGI, Directorio Estadístico Nacional de Unidades Económicas (DENUE), 05/2026,
         <a href="https://www.inegi.org.mx/app/mapa/denue/">inegi.org.mx/app/mapa/denue</a>.
         In rural towns, DENUE places every business at the centre of the town.</li>
       <li>Land cover: NASA/USGS MCD12Q1 MODIS Land Cover, 2022,
         <a href="https://lpdaac.usgs.gov/products/mcd12q1v061/">doi:10.5067/MODIS/MCD12Q1.061</a>.</li>
-      <li>State and municipal boundaries: INEGI, Marco Geoestadístico, December 2025,
-        <a href="https://www.inegi.org.mx/temas/mg/">inegi.org.mx/temas/mg</a>.</li>
+      <li>State and municipal boundaries, with population from the 2020 Census: INEGI, Marco
+        Geoestadístico, December 2025, <a href="https://www.inegi.org.mx/temas/mg/">inegi.org.mx/temas/mg</a>.</li>
+      <li>Poverty: CONEVAL, Medición de la pobreza municipal 2020,
+        <a href="https://www.coneval.org.mx/Medicion/Paginas/Pobreza-municipio-2010-2020.aspx">coneval.org.mx</a>.</li>
+      <li>Crops: SIAP, Cierre de la producción agrícola por municipio, 2023–2025,
+        <a href="https://nube.agricultura.gob.mx/datosAbiertos/Agricola.php">nube.agricultura.gob.mx</a>.</li>
+      <li>GDP: INEGI, PIB por entidad federativa, 2023 (2018 pesos),
+        <a href="https://www.inegi.org.mx/programas/pibent/2018/">inegi.org.mx/programas/pibent</a>;
+        divided by CONAPO's mid-year population projections,
+        <a href="https://www.gob.mx/conapo/documentos/bases-de-datos-de-la-conciliacion-demografica-1950-a-2019-y-proyecciones-de-la-poblacion-de-mexico-2020-a-2070">gob.mx/conapo</a>.</li>
     </ul>
   </footer>
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="js/panel.js?v=4"></script>
-  <script src="js/map.js?v=5"></script>
+  <script src="js/panel.js?v=6"></script>
+  <script src="js/map.js?v=6"></script>
 </body>
 </html>
