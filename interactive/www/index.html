@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ejido Explorer</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css?v=14">
+  <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
   <div class="screen">
@@ -52,17 +52,35 @@
       <label class="check"><input type="checkbox" name="type" value="parcelado" checked>
         <span class="swatch parcelado"></span>Parcelled (&ge;50%)</label>
 
-      <h2>Color by land cover</h2>
-      <div class="cover-grid">
-      <label class="check"><input type="radio" name="cover" value="" checked>Ejido type</label>
-      <label class="check"><input type="radio" name="cover" value="cob_bosque">Forest</label>
-      <label class="check"><input type="radio" name="cover" value="cob_matorral">Shrubland</label>
-      <label class="check"><input type="radio" name="cover" value="cob_pastizal">Grassland/savanna</label>
-      <label class="check"><input type="radio" name="cover" value="cob_cultivo">Cropland</label>
-      <label class="check"><input type="radio" name="cover" value="cob_urbano">Urban</label>
-      <label class="check"><input type="radio" name="cover" value="cob_agua">Water/wetland</label>
-      </div>
+      <h2>Color the map by</h2>
+      <select id="color-by" aria-label="Color the map by">
+        <optgroup label="Ejidos">
+          <option value="" selected>Ejido type</option>
+          <option value="cob_bosque">Forest cover</option>
+          <option value="cob_matorral">Shrubland cover</option>
+          <option value="cob_pastizal">Grassland/savanna cover</option>
+          <option value="cob_cultivo">Cropland cover</option>
+          <option value="cob_urbano">Urban cover</option>
+          <option value="cob_agua">Water/wetland cover</option>
+        </optgroup>
+        <optgroup label="Municipalities">
+          <option value="mun:densidad">Population density</option>
+          <option value="mun:share_ejidal">Area that is ejido</option>
+          <option value="mun:share_pobreza">People in poverty</option>
+          <option value="mun:share_pobreza_ext">In extreme poverty</option>
+          <option value="mun:siap_valor_ha">Crop value per sown ha</option>
+          <option value="mun:siap_siniestrada">Sown area lost</option>
+        </optgroup>
+        <optgroup label="States">
+          <option value="est:pib_pc">GDP per person</option>
+        </optgroup>
+      </select>
       <div id="cover-legend" hidden><span>0%</span><span class="ramp"></span><span>100%</span></div>
+      <div id="ctx-legend" hidden>
+        <div class="steps"></div>
+        <div class="cuts"></div>
+        <p class="note"></p>
+      </div>
 
       <h2>Businesses (DENUE)</h2>
       <div class="biz-row">
@@ -117,7 +135,7 @@
 
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-  <script src="js/panel.js?v=6"></script>
-  <script src="js/map.js?v=6"></script>
+  <script src="js/panel.js?v=7"></script>
+  <script src="js/map.js?v=7"></script>
 </body>
 </html>

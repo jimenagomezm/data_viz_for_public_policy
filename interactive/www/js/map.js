@@ -1,12 +1,19 @@
 // map, controls and the link between them and the side panel
 // geography (state -> municipality -> ejido) is applied with "Show selection"
-// ejido type, land cover and businesses update the map immediately
+// ejido type, "Color the map by" and businesses update the map immediately
 // "Compare with…" (right panel) adds a second state or municipality, applied immediately
 
 const MEXICO = [[-117.5, 14.3], [-86.5, 32.8]];
 const ALL_TYPES = ["común", "mixto", "parcelado"];
 const CMP_COLOR = "#c51b7d";   // border of the second place in compare mode
-const sel = { ent: "", mun: "", ejido: "", types: ALL_TYPES, cover: "", cmp: null };   // cmp = { ent, mun }
+const sel = { ent: "", mun: "", ejido: "", types: ALL_TYPES, cover: "", ctx: null, cmp: null };   // cmp = { ent, mun }
+
+// "Color the map by" a context variable (prep_data.R section 9): municipalities, or
+// states for GDP, in 5 national quintiles; the ejidos keep only a grey outline.
+// sel.ctx = { level: "mun" | "est", key } or null (then ejidos are coloured as usual)
+const QUINTILE_COLORS = ["#f2f0f7", "#cbc9e2", "#9e9ac8", "#756bb1", "#54278f"];   // ColorBrewer Purples
+const NA_COLOR = "#d9d9d9";
+let ctxCuts = [];   // the 4 values that split the 5 quintiles
 let rows, byId, ejidoGeo, municipios, estados, ctxMun, ctxEst;
 
 const map = new maplibregl.Map({
@@ -70,6 +77,14 @@ const dataLoaded = Promise.all([
   byId = new Map(rows.map(d => [d.cve_unica, d]));
   municipios = mg;
   estados = sg;
+  // the map colours polygons by their own properties, so copy the context values in
+  // (a missing value is left out, and the map paints it grey)
+  const copyCtx = (features, key, table) => features.forEach(f => {
+    const d = table.get(f.properties[key]);
+    if (d) for (const k in d) if (d[k] != null && typeof d[k] === "number") f.properties[k] = d[k];
+  });
+  copyCtx(municipios.features, "cvegeo", ctxMun);
+  copyCtx(estados.features, "cve_ent", ctxEst);
 
   // copy attributes the map needs into each polygon.
   eg.features.forEach(f => {
@@ -95,6 +110,10 @@ function addLayers() {
   map.addSource("municipios", { type: "geojson", data: municipios });
   map.addSource("estados", { type: "geojson", data: estados });
 
+  map.addLayer({ id: "ctx-mun-fill", type: "fill", source: "municipios",
+    layout: { visibility: "none" }, paint: { "fill-opacity": 0.85 } });
+  map.addLayer({ id: "ctx-est-fill", type: "fill", source: "estados",
+    layout: { visibility: "none" }, paint: { "fill-opacity": 0.85 } });
   map.addLayer({ id: "ejidos-fill", type: "fill", source: "ejidos", paint: { "fill-opacity": 0.8 } });
   map.addLayer({ id: "ejidos-line", type: "line", source: "ejidos",
     paint: { "line-color": "#fff", "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0, 10, 0.8] } });
@@ -111,17 +130,33 @@ function addLayers() {
   map.addLayer({ id: "ejido-selected", type: "line", source: "ejidos",
     paint: { "line-color": "#b2182b", "line-width": 2.5 } });
 
+  // hover: the ejido under the mouse and, when colouring by a context variable,
+  // the municipality (or state) and its value
   const popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false });
-  map.on("mousemove", "ejidos-fill", e => {
-    const d = byId.get(e.features[0].properties.id);
-    map.getCanvas().style.cursor = "pointer";
-    popup.setLngLat(e.lngLat).setHTML(
-      `<b>Ejido:</b> ${d.nombre_ejido}<br>` +
-      `<b>Municipality:</b> ${d.nombre_municipio}, ${stateName(d.ent)}<br>` +
-      `<b>Type:</b> ${typeLabel[d.type]}`
-    ).addTo(map);
+  map.on("mousemove", e => {
+    const layers = sel.ctx ? ["ejidos-fill", `ctx-${sel.ctx.level}-fill`] : ["ejidos-fill"];
+    const found = map.queryRenderedFeatures(e.point, { layers });
+    const ejido = found.find(f => f.layer.id === "ejidos-fill");
+    const area = found.find(f => f.layer.id !== "ejidos-fill");
+    map.getCanvas().style.cursor = ejido ? "pointer" : "";
+    if (!ejido && !area) { popup.remove(); return; }
+    let html = "";
+    if (area) {
+      const p = area.properties, c = ctxVar();
+      html += sel.ctx.level === "mun"
+        ? `<b>Municipality:</b> ${p.nomgeo}, ${stateName(p.cve_ent)}<br>`
+        : `<b>State:</b> ${p.nomgeo}<br>`;
+      html += `<b>${c.label}:</b> ${p[c.key] != null ? c.f(p[c.key]) : "n.a."}`;
+    }
+    if (ejido) {
+      const d = byId.get(ejido.properties.id);
+      html += (area ? "<br>" : "") + `<b>Ejido:</b> ${d.nombre_ejido}<br>` +
+        (area ? "" : `<b>Municipality:</b> ${d.nombre_municipio}, ${stateName(d.ent)}<br>`) +
+        `<b>Type:</b> ${typeLabel[d.type]}`;
+    }
+    popup.setLngLat(e.lngLat).setHTML(html).addTo(map);
   });
-  map.on("mouseleave", "ejidos-fill", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
+  map.on("mouseout", () => { map.getCanvas().style.cursor = ""; popup.remove(); });
   map.on("click", "ejidos-fill", e => showEjido(e.features[0].properties.id));
 }
 
@@ -222,7 +257,7 @@ function initControls() {
     sel.types = d3.selectAll("input[name=type]:checked").nodes().map(n => n.value);
     update();
   });
-  d3.selectAll("input[name=cover]").on("change", function () { sel.cover = this.value; update(); });
+  d3.select("#color-by").on("change", function () { setColorBy(this.value); update(); });
   d3.select("#show-business").on("change", function () { toggleBusinesses(this.checked); });
   d3.select("#sector").on("change", setBusinessFilter);
 
@@ -285,9 +320,10 @@ function setCompare() {
 }
 
 function reset() {
-  Object.assign(sel, { types: ALL_TYPES, cover: "" });
+  Object.assign(sel, { types: ALL_TYPES });
   d3.selectAll("input[name=type]").property("checked", true);
-  d3.select("input[name=cover][value='']").property("checked", true);
+  d3.select("#color-by").property("value", "");
+  setColorBy("");
   d3.select("#mun-filter").property("value", "");
   d3.select("#compare").property("checked", false);
   d3.select("#compare-menus").property("hidden", true);
@@ -321,7 +357,61 @@ function updateMap() {
   map.setPaintProperty("ejidos-fill", "fill-color", sel.cover
     ? ["interpolate", ["linear"], ["get", sel.cover], 0, "#f2f0f7", 1, "#3f007d"]
     : ["match", ["get", "type"], ...TYPES.flatMap(t => [t.key, t.color]), "#ccc"]);
+
+  // context mode: municipalities (or states) carry the colour, ejidos become grey outlines
+  ["mun", "est"].forEach(level => map.setLayoutProperty(`ctx-${level}-fill`, "visibility",
+    sel.ctx && sel.ctx.level === level ? "visible" : "none"));
+  if (sel.ctx) {
+    map.setPaintProperty(`ctx-${sel.ctx.level}-fill`, "fill-color",
+      ["case", ["has", sel.ctx.key],
+        ["step", ["get", sel.ctx.key], QUINTILE_COLORS[0],
+          ...ctxCuts.flatMap((v, i) => [v, QUINTILE_COLORS[i + 1]])],
+        NA_COLOR]);
+  }
+  map.setPaintProperty("ejidos-fill", "fill-opacity", sel.ctx ? 0 : 0.8);
+  map.setPaintProperty("ejidos-line", "line-color", sel.ctx ? "#444" : "#fff");
+  map.setPaintProperty("ejidos-line", "line-width", sel.ctx   // outlines grow with zoom
+    ? ["interpolate", ["linear"], ["zoom"], 4, 0.15, 8, 0.5, 12, 1.4]
+    : ["interpolate", ["linear"], ["zoom"], 6, 0, 10, 0.8]);
+  map.setPaintProperty("ejidos-line", "line-opacity", sel.ctx
+    ? ["interpolate", ["linear"], ["zoom"], 4, 0.3, 8, 0.8] : 1);
+}
+
+// the variable being mapped: key, label and number format come from CONTEXT (panel.js)
+const ctxVar = () => sel.ctx && CONTEXT.find(c => c.key === sel.ctx.key);
+
+// "Color the map by": "" = ejido type, "cob_..." = land cover of the ejidos,
+// "mun:<key>" / "est:<key>" = a context variable by municipality / by state
+function setColorBy(value) {
+  const [level, key] = value.includes(":") ? value.split(":") : [null, null];
+  sel.cover = level ? "" : value;
+  sel.ctx = level ? { level, key } : null;
   d3.select("#cover-legend").property("hidden", !sel.cover);
+  d3.select("#ctx-legend").property("hidden", !sel.ctx);
+  if (!sel.ctx) return;
+
+  // national quintiles: the same colour means the same value in any state
+  const table = level === "mun" ? [...ctxMun.values()] : [...ctxEst.values()].filter(d => d.cve_ent !== "00");
+  const values = table.map(d => d[key]).filter(v => v != null).sort(d3.ascending);
+  ctxCuts = [0.2, 0.4, 0.6, 0.8].map(p => d3.quantileSorted(values, p));
+
+  // legend: 5 colours, the 4 cut values under the joins, and "n.a."
+  const c = ctxVar();
+  const short = key.startsWith("share") ? pct
+              : key === "siap_siniestrada" ? d3.format(".1%")
+              : c.f === fmt ? fmt
+              : v => "$" + d3.format(".2~s")(v);   // money: $24k
+  const box = d3.select("#ctx-legend");
+  box.select(".steps").selectAll("span")
+    .data([...QUINTILE_COLORS, NA_COLOR]).join("span")
+    .attr("class", (d, i) => i === 5 ? "na" : null)
+    .style("background", d => d)
+    .text((d, i) => i === 5 ? "n.a." : "");
+  box.select(".cuts").selectAll("span").data(ctxCuts).join("span")
+    .style("left", (d, i) => `${(i + 1) * 100 / 6}%`).text(short);
+  box.select(".note").text(level === "mun"
+    ? `${c.src}. Each colour is one fifth of Mexico's municipalities; ejidos are outlines.`
+    : `${c.src}. Each colour is one fifth of the 32 states (no municipal GDP exists); ejidos are outlines.`);
 }
 
 function updatePanel() {

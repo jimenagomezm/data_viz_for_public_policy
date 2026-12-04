@@ -62,6 +62,7 @@ function bars(container, items) {
 const money = v => "$" + fmt(v);
 const CONTEXT = [
   { key: "poblacion", label: "Population", src: "Census 2020", f: fmt },
+  { key: "densidad", label: "People per km²", src: "Census 2020", f: fmt },
   { key: "share_ejidal", label: "Area that is ejido", src: "RAN polygons, INEGI", f: pct },
   { key: "share_pobreza", label: "People in poverty", src: "CONEVAL 2020", f: pct },
   { key: "share_pobreza_ext", label: "In extreme poverty", src: "CONEVAL 2020", f: pct },
