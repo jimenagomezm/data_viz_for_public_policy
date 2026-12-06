@@ -86,7 +86,7 @@ main {
 .swatch.mixto { background: var(--mixto); }
 .swatch.parcelado { background: var(--parcelado); }
 #cover-legend { display: flex; align-items: center; gap: 6px; margin-top: 6px; color: var(--muted); font-size: 12px; }
-#cover-legend .ramp { flex: 1; height: 10px; background: linear-gradient(to right, #f2f0f7, #3f007d); }
+#cover-legend .ramp { flex: 1; height: 10px; background: linear-gradient(to right, #c8c8c8, #3f007d); }
 /* "Color the map by" a context variable: 5 quintile colours + n.a., cut values under the joins (map.js, setColorBy) */
 #ctx-legend { margin-top: 6px; }
 #ctx-legend .steps { display: grid; grid-template-columns: repeat(6, 1fr); height: 14px; }

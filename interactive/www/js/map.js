@@ -355,7 +355,7 @@ function updateMap() {
   map.setFilter("cmp-mun-line", ["==", ["get", "cvegeo"], cmp.mun]);
 
   map.setPaintProperty("ejidos-fill", "fill-color", sel.cover
-    ? ["interpolate", ["linear"], ["get", sel.cover], 0, "#f2f0f7", 1, "#3f007d"]
+    ? ["interpolate", ["linear"], ["get", sel.cover], 0, "#c8c8c8", 1, "#3f007d"]   // grey (0%) to purple (100%)
     : ["match", ["get", "type"], ...TYPES.flatMap(t => [t.key, t.color]), "#ccc"]);
 
   // context mode: municipalities (or states) carry the colour, ejidos become grey outlines
