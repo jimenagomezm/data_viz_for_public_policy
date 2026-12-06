@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ejido Explorer: Insights</title>
+  <link rel="stylesheet" href="css/style.css?v=16">
+</head>
+<body>
+  <header>
+    <nav class="tabs"><a href="index.html">Explorer</a><a href="insights.html" class="active">Insights</a></nav>
+    <h1>Mexico's ejidos in 14 charts</h1>
+    <p class="lede">
+      Who holds the land, what covers it, and where the businesses are. Hover over a chart to see
+      its values.
+    </p>
+  </header>
+
+  <div class="insights">
+    <h2>Half a country</h2>
+    <figure data-chart="fig01">
+      <div class="chart"></div>
+      <figcaption><b>Figure 1.</b> Ejidos and agrarian communities, Mexico's social property,
+        cover 46% of the country.</figcaption>
+    </figure>
+    <figure data-chart="fig02">
+      <div class="chart"></div>
+      <figcaption><b>Figure 2.</b> They are everywhere, from the deserts of Baja California to the
+        forests of the Yucatán peninsula.</figcaption>
+    </figure>
+
+    <h2>What is an ejido?</h2>
+    <figure data-chart="fig03">
+      <div class="chart"></div>
+      <figcaption><b>Figure 3.</b> Agrarian communities, the form most associated with indigenous
+        peoples, are about one in fifteen nuclei; the other 93% are ejidos.</figcaption>
+    </figure>
+
+    <h2>Many small ejidos, a few giant ones</h2>
+    <figure data-chart="fig04">
+      <div class="chart"></div>
+      <figcaption><b>Figure 4.</b> The typical common-land ejido is about four times as large as the
+        typical parcelled one (a median of 2,567 hectares against 618).</figcaption>
+    </figure>
+    <figure data-chart="fig05">
+      <div class="chart"></div>
+      <figcaption><b>Figure 5.</b> In Quintana Roo 94% of ejidos are common land; in Veracruz,
+        Tabasco and Tlaxcala more than 90% are parcelled.</figcaption>
+    </figure>
+
+    <h2>How land cover varies across ejidos</h2>
+    <figure data-chart="fig06">
+      <div class="chart"></div>
+      <figcaption><b>Figure 6.</b> The average common-land ejido is 31% forest and under 5% cropland;
+        the average parcelled ejido is 7% forest and close to a third cropland.</figcaption>
+    </figure>
+    <figure data-chart="fig07">
+      <div class="chart"></div>
+      <figcaption><b>Figure 7.</b> Counted in hectares, ejido land is 52% grassland and savanna, 23%
+        shrubland, 16% forest and 9% cropland.</figcaption>
+    </figure>
+    <figure>
+      <img src="charts/fig08.png" alt="Six maps of Mexico, one per land cover, showing each ejido's share of that cover">
+      <figcaption><b>Figure 8.</b> Each cover has its own region: shrubland in the arid north, forest
+        in the Yucatán peninsula and the south, crops in the center.</figcaption>
+    </figure>
+
+    <h2>The ladder to private property</h2>
+    <figure data-chart="fig09">
+      <div class="chart"></div>
+      <figcaption><b>Figure 9.</b> Among common-land ejidos, fewer than 3% have any land in dominio
+        pleno (private property); among parcelled ones, 22% do.</figcaption>
+    </figure>
+
+    <h2>Businesses and economic activity</h2>
+    <figure data-chart="fig10">
+      <div class="chart"></div>
+      <figcaption><b>Figure 10.</b> Ejidos cover almost half of Mexico but contain only 14.6% of its
+        6.1 million businesses.</figcaption>
+    </figure>
+    <figure data-chart="fig11">
+      <div class="chart"></div>
+      <figcaption><b>Figure 11.</b> Just 4% of ejidos, about 1,180, contain an urban locality, yet
+        they hold half of the businesses on ejido land.</figcaption>
+    </figure>
+    <figure data-chart="fig12">
+      <div class="chart"></div>
+      <figcaption><b>Figure 12.</b> Businesses need customers, roads, electricity and water, all of
+        which come with towns.</figcaption>
+    </figure>
+    <figure data-chart="fig13">
+      <div class="chart"></div>
+      <figcaption><b>Figure 13.</b> Parcelled ejidos have about 1.9 businesses per km², more than four
+        times the density of common-land ones.</figcaption>
+    </figure>
+    <figure data-chart="fig14">
+      <div class="chart"></div>
+      <figcaption><b>Figure 14.</b> About 0.9 businesses per km² inside ejidos, close to three in the
+        first 500 meters outside, 1.9 at one kilometer and 0.8 at two.</figcaption>
+    </figure>
+  </div>
+
+  <footer>
+    <p>Each chart names its sources; the full list is on the <a href="index.html">Explorer</a> page.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@6.1.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
+  <script>
+    // each figure with data-chart gets its chart from charts/<name>.json (made by extract_charts.py)
+    document.querySelectorAll("figure[data-chart]").forEach(f =>
+      vegaEmbed(f.querySelector(".chart"), "charts/" + f.dataset.chart + ".json", { actions: false }));
+  </script>
+</body>
+</html>
